@@ -263,6 +263,13 @@ func hasConfigMap(spec *v1.PodSpec, name string) bool {
 				return true
 			}
 		}
+		if p := spec.Volumes[i].Projected; p != nil {
+			for _, s := range p.Sources {
+				if s.ConfigMap != nil && s.ConfigMap.Name == name {
+					return true
+				}
+			}
+		}
 	}
 	return false
 }
@@ -315,6 +322,13 @@ func hasSecret(f Factory, spec *v1.PodSpec, ns, name string, wait bool) (bool, e
 		if sec := spec.Volumes[i].Secret; sec != nil {
 			if sec.SecretName == name {
 				return true, nil
+			}
+		}
+		if p := spec.Volumes[i].Projected; p != nil {
+			for _, s := range p.Sources {
+				if s.Secret != nil && s.Secret.Name == name {
+					return true, nil
+				}
 			}
 		}
 	}
